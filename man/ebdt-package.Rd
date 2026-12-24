@@ -3,24 +3,26 @@
 \docType{package}
 \name{ebdt-package}
 \alias{ebdt-package}
-\title{ebdt: Evaluation of Binary Diagnostic Test}
+\title{ebdt: Evaluation of Binary Diagnostic Tests}
 \description{
-ebdt calculate Sensitivity, Specificity, positive and negative predictive value, positive and negative Likelihood Ratio, Weighted Kappa coefficient, a global diagnostic accuracy index, prevalence and their Confidence intervals in a traverse or Cross-sectional study, and Sensitivity, Specificity, positive and negative Likelihood Ratio and a global diagnostic accuracy index in a Case Control or Retrospective study.
+Calculates Sensitivity, Specificity, positive and negative predictive value, positive and negative Likelihood Ratio, Weighted Kappa coefficient, a global diagnostic accuracy index, prevalence and their confidence intervals in a Cross-sectional study, and Sensitivity, Specificity, positive and negative Likelihood Ratio and a global diagnostic accuracy index in a Case Control or Retrospective study. It also allows for the estimation of the weighted kappa coefficient for a specific value, the representation of the performance measures of a binary diagnostic test via a forest plot, and the presentation of the weighted kappa coefficient with its Wald or Logit CI, including a comparison between the two.
 }
 \seealso{
 Useful links:
 \itemize{
   \item \url{https://github.com/migmontal/ebdt}
+  \item \url{https://migmontal.github.io/ebdt-website/}
+  \item Report bugs at \url{https://github.com/migmontal/ebdt}
 }
 
 }
 \author{
-\strong{Maintainer}: Miguel Angel Montero-Alonso \email{mmontero@ugr.es} (\href{https://orcid.org/<0000-0002-1214-9035>}{ORCID})
+\strong{Maintainer}: Miguel Angel Montero-Alonso \email{mmontero@ugr.es} (\href{https://orcid.org/0000-0002-1214-9035}{ORCID})
 
 Authors:
 \itemize{
-  \item Miguel Angel Montero-Alonso \email{mmontero@ugr.es} (\href{https://orcid.org/<0000-0002-1214-9035>}{ORCID})
-  \item Juan de Dios Luna del Castillo \email{jdluna@ugr.es} (\href{https://orcid.org/<0000-0002-1854-4968>}{ORCID})
+  \item Miguel Angel Montero-Alonso \email{mmontero@ugr.es} (\href{https://orcid.org/0000-0002-1214-9035}{ORCID})
+  \item Juan de Dios Luna del Castillo \email{jdluna@ugr.es} (\href{https://orcid.org/0000-0002-1854-4968}{ORCID})
 }
 
 }

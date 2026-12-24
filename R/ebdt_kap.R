@@ -12,6 +12,7 @@
 #' @param r0 Non-negative numeric. TN - True negatives (controls classified as -).
 #' @param conflev Confidence level (0,1). Default 0.95.
 #' @param digits Integer. Number of decimal places. Default 3.
+#' @param c_value Optional value for c, within (0, 1). If provided, it is calculated.
 #' @param verbose Logical. If TRUE, it prints the execution time. Default is TRUE.
 #'
 #' @return data.frame, in columns:
@@ -43,7 +44,8 @@
 #'   in a traverse study.
 #' @examples ebdt_kap(40, 5, 10, 45)
 #'
-ebdt_kap <- function(s1, r1, s0, r0, conflev = 0.95, digits = 3, verbose = TRUE) {
+ebdt_kap <- function(s1, r1, s0, r0, conflev = 0.95, digits = 3, c_value = NULL, 
+                     verbose = TRUE) {
   # ---- Input validation ----
   vals <- c(s1, s0, r1, r0)
   if (any(!is.numeric(vals)) || any(!is.finite(vals))) {
@@ -60,6 +62,14 @@ ebdt_kap <- function(s1, r1, s0, r0, conflev = 0.95, digits = 3, verbose = TRUE)
     stop("digits must be a single non-negative integer.")
   }
   digits <- as.integer(digits)
+  if (!is.null(c_value)) {
+    if (!is.numeric(c_value) || 
+        length(c_value) != 1L || 
+        c_value <= 0 || 
+        c_value >= 1) {
+      stop("c_value must be within the interval (0, 1).")
+    }
+  }
 
   ss <- s1 + s0
   rr <- r1 + r0
@@ -92,7 +102,11 @@ ebdt_kap <- function(s1, r1, s0, r0, conflev = 0.95, digits = 3, verbose = TRUE)
 
   # ---- c Index configuration  ---
   pindex <- seq(0.1, 0.9, 0.1)
-
+  
+  if (!is.null(c_value)) {
+    pindex <- sort(unique(c(pindex, c_value)))
+  }
+  
   # ---- Critical value ----
   z <- stats::qnorm(1 - (1 - conflev) / 2)
 
@@ -125,8 +139,16 @@ ebdt_kap <- function(s1, r1, s0, r0, conflev = 0.95, digits = 3, verbose = TRUE)
     # Validate denominator and calculate kap
     if (is.finite(den) && den != 0) {
       kap <- num / den
-      var_kap <- kap * (1 - kap) / nn
-
+      var_kap <-  nn * rr / (ss * (nn^2 * (1 - c) * r1 + nn * 
+                  (c * r0 - 2 * (1 - c) * r1) * s0 + nn * 
+                  (r0 - (1 - c) * r1) * s1 + ss * (s0 * r1 - s1 * 
+                  r0))^4) * ((s0 * r1 - s1 * r0)^2 * (2 * (1 - c) * r1 *
+                  nn * ss - (1 - c) * r1 * nn^2 + ss * (c * 
+                  (s0 * r0 + 2 * s0 * r1 + s1 * r1) - r1 * ss))^2 + s1 * s0 * 
+                  nn * rr^3 * ((1 - c) * r1 * nn + ss * (c * 
+                  rr - r1))^2 + r1 * r0 * nn * ss * rr^2 * (s1 * rr + c*
+                  (ss^2 - s1 * nn))^2)
+      
       # Ensure var >= 0
       if (!is.finite(var_kap) || var_kap < 0) var_kap <- NA_real_
 
@@ -138,8 +160,7 @@ ebdt_kap <- function(s1, r1, s0, r0, conflev = 0.95, digits = 3, verbose = TRUE)
         Lw <- max(-1, kap - z * se)
         Uw <- min( 1, kap + z * se)
       }
-
-      # IC Logit: se_logit = se / (kap*(1-kap))
+      
       # Protection when kap ~ 0 or 1, or var_kap is not finite
       if (is.finite(kap) && is.finite(se) && kap > 0 && kap < 1) {
         se_logit <- se / (kap * (1 - kap))
@@ -190,5 +211,8 @@ ebdt_kap <- function(s1, r1, s0, r0, conflev = 0.95, digits = 3, verbose = TRUE)
 
   print(result)
   }
+
   invisible(result)
 }
+
+

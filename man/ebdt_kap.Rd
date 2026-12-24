@@ -4,7 +4,16 @@
 \alias{ebdt_kap}
 \title{Calculate the weighted Kappa coefficient}
 \usage{
-ebdt_kap(s1, r1, s0, r0, conflev = 0.95, digits = 3, verbose = TRUE)
+ebdt_kap(
+  s1,
+  r1,
+  s0,
+  r0,
+  conflev = 0.95,
+  digits = 3,
+  c_value = NULL,
+  verbose = TRUE
+)
 }
 \arguments{
 \item{s1}{Non-negative numeric. TP - True positive  (cases correctly classified as +).}
@@ -18,6 +27,8 @@ ebdt_kap(s1, r1, s0, r0, conflev = 0.95, digits = 3, verbose = TRUE)
 \item{conflev}{Confidence level (0,1). Default 0.95.}
 
 \item{digits}{Integer. Number of decimal places. Default 3.}
+
+\item{c_value}{Optional value for c, within (0, 1). If provided, it is calculated.}
 
 \item{verbose}{Logical. If TRUE, it prints the execution time. Default is TRUE.}
 }

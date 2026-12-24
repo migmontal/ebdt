@@ -15,6 +15,7 @@ ebdt(
   study = TRUE,
   verbose = TRUE,
   print_table = TRUE,
+  c_value = NULL,
   quiet = FALSE
 )
 }
@@ -38,13 +39,15 @@ FALSE in a Case Control or Retrospective study. Default TRUE.}
 
 \item{print_table}{Logical. If TRUE, print 2x2 table. Default TRUE.}
 
+\item{c_value}{Optional value for c, within (0, 1). If provided, it calculates 
+the weighted kappa coefficient for that exact value}
+
 \item{quiet}{Logical. If TRUE, it reduces non-critical messages
 (maintains important warnings). Default is FALSE.}
 }
 \value{
-No return value; prints formatted results to the console. List with:
-        Sensitivity, Specificity, Youden_Index, Prevalence, PPV, NPV, PLR,
-        NLR, Weighted_Kappa and their Confidence intervals.
+An invisible list containing the estimates, confidence intervals, and
+         execution time. Assign the result to an object to access it.
 }
 \description{
 This function calculate Sensitivity, Specificity, positive and negative predictive
@@ -60,7 +63,7 @@ Calculate the point estimate and confidence intervals of the quality measures
 of a binary diagnostic test.
 }
 \examples{
-ebdt(40, 5, 10, 45, conflev = 0.95, digits = 4)
+x <- ebdt(40, 5, 10, 45, conflev = 0.95, digits = 4)
 
 }
 \references{

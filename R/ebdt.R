@@ -13,6 +13,8 @@
 #' @param r0 Non-negative numeric. TN - True negatives (controls classified as -).
 #' @param conflev Confidence level (0,1). Default 0.95.
 #' @param digits Integer. Number of decimal places. Default 3.
+#' @param c_value Optional value for c, within (0, 1). If provided, it calculates 
+#'        the weighted kappa coefficient for that exact value
 #' @param study Logical. If TRUE in a traverse or Cross-sectional study,
 #'        FALSE in a Case Control or Retrospective study. Default TRUE.
 #' @param print_table Logical. If TRUE, print 2x2 table. Default TRUE.
@@ -20,9 +22,8 @@
 #'        (maintains important warnings). Default is FALSE.
 #' @param verbose Logical. If TRUE, it prints the execution time. Default is TRUE.
 #'
-#' @returns No return value; prints formatted results to the console. List with:
-#'         Sensitivity, Specificity, Youden_Index, Prevalence, PPV, NPV, PLR,
-#'         NLR, Weighted_Kappa and their Confidence intervals.
+#' @returns An invisible list containing the estimates, confidence intervals, and
+#'          execution time. Assign the result to an object to access it.
 #' @export
 #' @description
 #' This function calculate Sensitivity, Specificity, positive and negative predictive
@@ -60,29 +61,40 @@
 #' @references Zhou, X.-H., Obuchowski, N. A., y McClish, D. K. (2011). Statistical
 #'        Methods in Diagnostic Medicine (2.ª ed.). John Wiley & Sons.
 #'
-#' @examples ebdt(40, 5, 10, 45, conflev = 0.95, digits = 4)
+#' @examples
+#' x <- ebdt(40, 5, 10, 45, conflev = 0.95, digits = 4)
 #'
-ebdt <- function(s1, r1, s0, r0, conflev = 0.95, digits = 3, study = TRUE, verbose = TRUE,
-                 print_table = TRUE, quiet = FALSE) {
+ebdt <- function(s1, r1, s0, r0, conflev = 0.95, digits = 3, study = TRUE,
+                 verbose = TRUE, print_table = TRUE, c_value = NULL,
+                 quiet = FALSE) {
   start_time <- Sys.time()
-
+  
   # ---- Input validation ----
   vals <- c(s1, r1, s0, r0)
+  
   if (any(!is.numeric(vals)) || any(!is.finite(vals)) ||
       any(lengths(list(s1, r1, s0, r0)) != 1L)) {
     stop("s1, r1, s0, r0 must be finite numeric scalars (length 1).")
   }
   if (any(vals < 0)) stop("The values cannot be negative.")
-
-  if (!is.numeric(conflev) || length(conflev) != 1L || conflev <= 0 || conflev >= 1) {
+  
+  if (!is.numeric(conflev) || length(conflev) != 1L ||
+      conflev <= 0 || conflev >= 1) {
     stop("conflev must be within the interval (0, 1).")
   }
-
-  if (!is.numeric(digits) || length(digits) != 1L || digits < 0) {
-    stop("digits must be a single non-negative integer.")
+  
+  if (!is.numeric(digits) || length(digits) != 1L ||
+      digits < 0 || digits != floor(digits)) {
+    stop("digits must be a non-negative integer.")
   }
-  digits <- as.integer(digits)
-
+  
+  if (!is.null(c_value)) {
+    if (!is.numeric(c_value) || length(c_value) != 1L ||
+        c_value <= 0 || c_value >= 1) {
+      stop("c_value must be a numeric value within (0,1).")
+    }
+  }
+  
   if (!is.logical(study) || length(study) != 1L) {
     stop("study must be a single logical (TRUE/FALSE).")
   }
@@ -92,86 +104,188 @@ ebdt <- function(s1, r1, s0, r0, conflev = 0.95, digits = 3, study = TRUE, verbo
   if (!is.logical(quiet) || length(quiet) != 1L) {
     stop("quiet must be a single logical (TRUE/FALSE).")
   }
-
+  if (!is.logical(verbose) || length(verbose) != 1L) {
+    stop("verbose must be a single logical (TRUE/FALSE).")
+  }
+  
   ss <- s1 + s0
   rr <- r1 + r0
+  
   if (ss <= 0) stop("s1 + s0 must be > 0.")
   if (rr <= 0) stop("r1 + r0 must be > 0.")
-
-  # ---- 2x2 Table (optional) ----
-  if (isTRUE(print_table)) {
-    tb1 <- as.table(
-      rbind(c(s1, r1, s1+r1), c(s0, r0, s0+r0), c(s1+s0, r1+r0, s1+r1+r0+s0)))
-    dimnames(tb1) <- list(Test = c("Test +", "Test -", "Total"),
-                          Outcome = c("Outcome +", "Outcome -", "Total"))
-    if (!quiet) {
-      cat("Matrix of data is:\n\n")
-      print(tb1)
-      cat("\n")
-    }
-  }
-
-  # ---- HHelper: safe to invoke subfunctions if they exist ----
-  safe_call <- function(fun_name, ...) {
-    if (exists(fun_name, mode = "function")) {
-      fn <- get(fun_name, mode = "function")
-      out <- tryCatch(fn(...),
-                      error = function(e) {
-                        warning(sprintf("Error in %s(): %s", fun_name, conditionMessage(e)))
-                        return(NA)
-                      })
-      return(out)
-    } else {
-      warning(sprintf("Function '%s' is not available in the environment. NA is returned.", fun_name))
+  
+  # ---- Helper: safely invoke subfunctions ----
+  safe_call <- function(fun_name, ..., .pass_verbose = !verbose) {
+    if (!exists(fun_name, mode = "function", inherits = TRUE)) {
+      if (isTRUE(verbose)) {
+        warning(sprintf(
+          "Function '%s' is not available in the environment. NA is returned.",
+          fun_name
+        ))
+      }
       return(NA)
     }
+    
+    fn <- get(fun_name, mode = "function", inherits = TRUE)
+    args <- list(...)
+    
+    if (.pass_verbose) {
+      args$verbose <- FALSE
+    }
+    
+    if (isTRUE(verbose)) {
+      return(
+        tryCatch(
+          do.call(fn, args),
+          error = function(e) {
+            warning(sprintf(
+              "Error in %s(): %s",
+              fun_name,
+              conditionMessage(e)
+            ))
+            NA
+          }
+        )
+      )
+    }
+    
+    # Suppress console output, messages, and warnings from subfunctions when
+    # verbose = FALSE, while still running the calculations.
+    tryCatch(
+      {
+        result <- NULL
+        
+        utils::capture.output(
+          result <- withCallingHandlers(
+            do.call(fn, args),
+            message = function(m) invokeRestart("muffleMessage"),
+            warning = function(w) invokeRestart("muffleWarning")
+          )
+        )
+        
+        result
+      },
+      error = function(e) NA
+    )
   }
-
-  # ---- Output ----
-  if(verbose){
-  cat("\n")
-  cat("--------------------------------------\n")
-  cat(" EVALUATING OF BINARY DIAGNOSTIC TEST \n")
-  cat("--------------------------------------\n")
-  cat("\n")
-
-  # ---- Calls to all functions ----
-
-  if (isTRUE(study)) {
-    cat("       -----------------------\n")
-    cat("        Cross-sectional study \n")
-    cat("       -----------------------\n")
-    results <- list(
-      Sensitivity      = safe_call("ebdt_se", s1, r1, s0, r0, conflev, digits = digits),
-      Specificity      = safe_call("ebdt_sp", s1, r1, s0, r0, conflev, digits = digits),
-      Youden_Index     = safe_call("ebdt_you", s1, r1, s0, r0, conflev, digits = digits),
-      Prevalence       = safe_call("ebdt_prev", s1, r1, s0, r0, conflev, digits = digits),
-      PPV              = safe_call("ebdt_ppv", s1, r1, s0, r0, conflev, digits = digits),
-      NPV              = safe_call("ebdt_npv", s1, r1, s0, r0, conflev, digits = digits),
-      PLR              = safe_call("ebdt_plr", s1, r1, s0, r0, conflev, digits = digits),
-      NLR              = safe_call("ebdt_nlr", s1, r1, s0, r0, conflev, digits = digits),
-      Weighted_Kappa   = safe_call("ebdt_kap", s1, r1, s0, r0, conflev, digits = digits),
-      Execution_Time   = Sys.time() - start_time
-    )
-  } else {
-    cat("---------------------\n")
-    cat(" Retrospective study \n")
-    cat("---------------------\n")
-    results <- list(
-      Sensitivity      = safe_call("ebdt_se", s1, r1, s0, r0, conflev, digits = digits),
-      Specificity      = safe_call("ebdt_sp", s1, r1, s0, r0, conflev, digits = digits),
-      Youden_Index     = safe_call("ebdt_you", s1, r1, s0, r0, conflev, digits = digits),
-      PLR              = safe_call("ebdt_plr", s1, r1, s0, r0, conflev, digits = digits),
-      NLR              = safe_call("ebdt_nlr", s1, r1, s0, r0, conflev, digits = digits),
-      Execution_Time   = Sys.time() - start_time
-    )
+  
+  # ---- Optional 2x2 table and headings ----
+  if (isTRUE(verbose)) {
+    if (isTRUE(print_table)) {
+      tb1 <- as.table(
+        rbind(
+          c(s1, r1, s1 + r1),
+          c(s0, r0, s0 + r0),
+          c(s1 + s0, r1 + r0, s1 + r1 + r0 + s0)
+        )
+      )
+      
+      dimnames(tb1) <- list(
+        Test = c("Test +", "Test -", "Total"),
+        Outcome = c("Outcome +", "Outcome -", "Total")
+      )
+      
+      if (!quiet) {
+        cat("Matrix of data is:\n\n")
+        print(tb1)
+        cat("\n")
+      }
+    }
+    
+    cat("\n")
+    cat("--------------------------------------\n")
+    cat(" EVALUATING OF BINARY DIAGNOSTIC TEST \n")
+    cat("--------------------------------------\n")
+    cat("\n")
+    
+    if (isTRUE(study)) {
+      cat("       -----------------------\n")
+      cat("        Cross-sectional study \n")
+      cat("       -----------------------\n")
+    } else {
+      cat("---------------------\n")
+      cat(" Retrospective study \n")
+      cat("---------------------\n")
     }
   }
-  # ---- Execution time ----
-  exec_time <- as.numeric(difftime(Sys.time(), start_time, units = "secs"))
-  if (!quiet) {
-    cat("\nExecution time:", format(round(exec_time, digits), nsmall = digits), "seconds\n")
+  
+  # ---- Calculate measures ----
+  if (isTRUE(study)) {
+    results <- list(
+      Sensitivity = safe_call(
+        "ebdt_se", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      Specificity = safe_call(
+        "ebdt_sp", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      Youden_Index = safe_call(
+        "ebdt_you", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      Prevalence = safe_call(
+        "ebdt_prev", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      PPV = safe_call(
+        "ebdt_ppv", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      NPV = safe_call(
+        "ebdt_npv", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      PLR = safe_call(
+        "ebdt_plr", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      NLR = safe_call(
+        "ebdt_nlr", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      Weighted_Kappa = safe_call(
+        "ebdt_kap", s1, r1, s0, r0, conflev,
+        digits = digits, c_value = c_value
+      )
+    )
+  } else {
+    results <- list(
+      Sensitivity = safe_call(
+        "ebdt_se", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      Specificity = safe_call(
+        "ebdt_sp", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      Youden_Index = safe_call(
+        "ebdt_you", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      PLR = safe_call(
+        "ebdt_plr", s1, r1, s0, r0, conflev, digits = digits
+      ),
+      NLR = safe_call(
+        "ebdt_nlr", s1, r1, s0, r0, conflev, digits = digits
+      )
+    )
   }
-
+  
+  # Confidence level used to calculate confidence intervals
+  results$conflev <- conflev
+  
+  # Study design:
+  # TRUE  = Cross-sectional
+  # FALSE = Retrospective
+  results$study <- study
+  
+  # ============================================================
+  # Execution time
+  # ============================================================
+  
+  exec_time <- as.numeric(
+    difftime(Sys.time(), start_time, units = "secs")
+  )
+  
+  results$Execution_Time <- Sys.time() - start_time
+  
+  if (isTRUE(verbose) && !quiet) {
+    cat(
+      "\nExecution time:",
+      format(round(exec_time, digits), nsmall = digits),
+      "seconds\n"
+    )
+  }
+  
   invisible(results)
 }
