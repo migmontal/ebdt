@@ -12,6 +12,8 @@
 - [`ebdt_npv()`](https://migmontal.github.io/ebdt/reference/ebdt_npv.md)
   : Calculates the Negative Predictive Value (only Cross-sectional
   study)
+- [`ebdt_plot()`](https://migmontal.github.io/ebdt/reference/ebdt_plot.md)
+  : Graphical Summaries for Evaluating of Binary Diagnostic Test (EBDT)
 - [`ebdt_plr()`](https://migmontal.github.io/ebdt/reference/ebdt_plr.md)
   : Calculates the Positive likelihood ratio
 - [`ebdt_ppv()`](https://migmontal.github.io/ebdt/reference/ebdt_ppv.md)

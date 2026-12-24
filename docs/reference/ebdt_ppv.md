@@ -6,7 +6,7 @@ standard error estimated and a confidence interval in a traverse.
 ## Usage
 
 ``` r
-ebdt_ppv(s1, r1, s0, r0, conflev = 0.95, digits = 3)
+ebdt_ppv(s1, r1, s0, r0, conflev = 0.95, digits = 3, verbose = TRUE)
 ```
 
 ## Arguments
@@ -35,6 +35,10 @@ ebdt_ppv(s1, r1, s0, r0, conflev = 0.95, digits = 3)
 - digits:
 
   Integer. Number of decimal places. Default 3.
+
+- verbose:
+
+  Logical. If TRUE, it prints the execution time. Default is TRUE.
 
 ## Value
 

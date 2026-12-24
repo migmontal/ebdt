@@ -7,7 +7,16 @@ traverse study.
 ## Usage
 
 ``` r
-ebdt_kap(s1, r1, s0, r0, conflev = 0.95, digits = 3)
+ebdt_kap(
+  s1,
+  r1,
+  s0,
+  r0,
+  conflev = 0.95,
+  digits = 3,
+  c_value = NULL,
+  verbose = TRUE
+)
 ```
 
 ## Arguments
@@ -36,6 +45,14 @@ ebdt_kap(s1, r1, s0, r0, conflev = 0.95, digits = 3)
 - digits:
 
   Integer. Number of decimal places. Default 3.
+
+- c_value:
+
+  Optional value for c, within (0, 1). If provided, it is calculated.
+
+- verbose:
+
+  Logical. If TRUE, it prints the execution time. Default is TRUE.
 
 ## Value
 
@@ -84,13 +101,13 @@ ebdt_kap(40, 5, 10, 45)
 #> All Confidence Intervals are at 95 %,
 #> 
 #>   c_index Kappa StdError CI_Wald_l CI_Wald_u CI_Logit_l CI_Logit_u  Best
-#> 1     0.1 0.761    0.043     0.677     0.844      0.668      0.834 Logit
-#> 2     0.2 0.745    0.044     0.659     0.830      0.650      0.821 Logit
-#> 3     0.3 0.729    0.044     0.642     0.816      0.634      0.807 Logit
-#> 4     0.4 0.714    0.045     0.626     0.803      0.618      0.794 Logit
-#> 5     0.5 0.700    0.046     0.610     0.790      0.603      0.782 Logit
-#> 6     0.6 0.686    0.046     0.595     0.777      0.589      0.769 Logit
-#> 7     0.7 0.673    0.047     0.581     0.765      0.575      0.758 Logit
-#> 8     0.8 0.660    0.047     0.568     0.753      0.562      0.746 Logit
-#> 9     0.9 0.648    0.048     0.555     0.742      0.550      0.735 Logit
+#> 1     0.1 0.761    0.079     0.606     0.915      0.576      0.882 Logit
+#> 2     0.2 0.745    0.074     0.600     0.889      0.577      0.862 Logit
+#> 3     0.3 0.729    0.071     0.591     0.868      0.572      0.845 Logit
+#> 4     0.4 0.714    0.070     0.577     0.852      0.561      0.830 Logit
+#> 5     0.5 0.700    0.071     0.561     0.839      0.546      0.819 Logit
+#> 6     0.6 0.686    0.073     0.542     0.830      0.529      0.810 Logit
+#> 7     0.7 0.673    0.077     0.523     0.823      0.510      0.803 Logit
+#> 8     0.8 0.660    0.080     0.503     0.818      0.491      0.797 Logit
+#> 9     0.9 0.648    0.084     0.483     0.813      0.472      0.792 Logit
 ```

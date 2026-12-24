@@ -7,7 +7,7 @@ Cross-sectional study.
 ## Usage
 
 ``` r
-ebdt_nlr(s1, r1, s0, r0, conflev = 0.95, digits = 3)
+ebdt_nlr(s1, r1, s0, r0, conflev = 0.95, digits = 3, verbose = TRUE)
 ```
 
 ## Arguments
@@ -36,6 +36,10 @@ ebdt_nlr(s1, r1, s0, r0, conflev = 0.95, digits = 3)
 - digits:
 
   Integer. Number of decimal places. Default 3.
+
+- verbose:
+
+  Logical. If TRUE, it prints the execution time. Default is TRUE.
 
 ## Value
 

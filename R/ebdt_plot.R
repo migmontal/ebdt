@@ -111,20 +111,23 @@ ebdt_plot <- function(
   if (!is.logical(abbreviate.labels) ||
       length(abbreviate.labels) != 1L ||
       is.na(abbreviate.labels)) {
+    
     stop("'abbreviate.labels' must be TRUE or FALSE.")
   }
   
   if (!is.null(panel)) {
+    
     if (!is.character(panel) ||
         length(panel) != 1L ||
         is.na(panel)) {
+      
       stop("'panel' must be a single character string.")
     }
     
     panel <- tolower(panel)
   }
   
-# STUDY DESIGN
+  # STUDY DESIGN
   if (missing(study) && !is.null(x$study)) {
     study <- x$study
   }
@@ -132,11 +135,12 @@ ebdt_plot <- function(
   if (!is.logical(study) ||
       length(study) != 1L ||
       is.na(study)) {
+    
     stop("'study' must be TRUE or FALSE.")
   }
   
   retrospective <- !study
-  
+
   conflev <- x$conflev
   
   if (is.null(conflev) ||
@@ -168,15 +172,21 @@ ebdt_plot <- function(
     conf.label,
     "% CI"
   )
-  
-# PANEL VALIDATION
+
+  # PANEL VALIDATION
   if (type == "forest") {
     
     if (is.null(panel)) {
       panel <- "all"
     }
     
-    if (!panel %in% c("accuracy", "youden", "lr", "all")) {
+    if (!panel %in% c(
+      "accuracy",
+      "youden",
+      "lr",
+      "all"
+    )) {
+      
       stop("Unknown forest panel.")
     }
   }
@@ -187,7 +197,13 @@ ebdt_plot <- function(
       panel <- "all"
     }
     
-    if (!panel %in% c("wald", "logit", "compare", "all")) {
+    if (!panel %in% c(
+      "wald",
+      "logit",
+      "compare",
+      "all"
+    )) {
+      
       stop("Unknown kappa panel.")
     }
   }
@@ -196,49 +212,77 @@ ebdt_plot <- function(
   if (retrospective) {
     
     if (type == "kappa") {
-      message("Kappa coefficient cannot be calculated in a retrospective study.")
-      return(invisible(x))
-    }
-    
-    if (type == "forest" && panel == "youden") {
-      message("Youden Index is not available in a retrospective study.")
+      
+      message(
+        "Kappa coefficient cannot be calculated ",
+        "in a retrospective study."
+      )
+      
       return(invisible(x))
     }
     
     message(
-      "These are the charts that can be presented in a retrospective study."
+      "These are the charts that can be presented ",
+      "in a retrospective study."
     )
   }
   
   # GRAPHICAL PARAMETERS
   old.par <- par(no.readonly = TRUE)
   
-  on.exit(par(old.par), add = TRUE)
+  on.exit(
+    par(old.par),
+    add = TRUE
+  )
   
-  # INTERNAL UTILITIES
-
   auto_margin <- function(labels) {
     
     if (length(labels) == 0L) {
       return(6)
     }
     
-    max_chars <- max(nchar(labels), na.rm = TRUE)
-    margin <- ceiling(max_chars * 0.35)
-    max(6, min(margin, 10))
+    max_chars <- max(
+      nchar(labels),
+      na.rm = TRUE
+    )
+    
+    margin <- ceiling(
+      max_chars * 0.35
+    )
+    
+    max(
+      6,
+      min(margin, 10)
+    )
   }
   
-  extract_measure <- function(component, lower = "ci_lower",upper = "ci_upper") 
-    {
-      obj <- x[[component]]
-        if (is.null(obj)) {
-      stop("Component '", component, "' not found.")
+  
+  extract_measure <- function(
+    component,
+    lower = "ci_lower",
+    upper = "ci_upper"
+  ) {
+    
+    obj <- x[[component]]
+    
+    if (is.null(obj)) {
+      
+      stop(
+        "Component '",
+        component,
+        "' not found."
+      )
     }
     
-    required <- c("est", lower, upper)
+    required <- c(
+      "est",
+      lower,
+      upper
+    )
     
     if (!is.list(obj) ||
         !all(required %in% names(obj))) {
+      
       stop(
         "Missing estimate or confidence interval for ",
         component,
@@ -257,18 +301,26 @@ ebdt_plot <- function(
         anyNA(values) ||
         any(!is.finite(values))) {
       
-      stop("Invalid numerical results for ", component, ".")
+      stop(
+        "Invalid numerical results for ",
+        component,
+        "."
+      )
     }
     
     if (values["lwr"] > values["upr"]) {
-      stop("Invalid confidence interval for ", component, ".")
+      
+      stop(
+        "Invalid confidence interval for ",
+        component,
+        "."
+      )
     }
     
     values
   }
   
-  # FOREST PLOT ENGINE
-
+  # FOREST PLOT
   draw_forest <- function(
     est,
     lwr,
@@ -288,39 +340,68 @@ ebdt_plot <- function(
     
     n <- length(est)
     
-    if (n == 0L ||
-        length(lwr) != n ||
-        length(upr) != n ||
-        length(labels) != n) {
-      stop("Inconsistent forest plot data.")
+    if (
+      n == 0L ||
+      length(lwr) != n ||
+      length(upr) != n ||
+      length(labels) != n
+    ) {
+      
+      stop(
+        "Inconsistent forest plot data."
+      )
     }
     
-    if (any(!is.finite(c(est, lwr, upr)))) {
-      stop("Forest plot contains non-finite values.")
+    if (any(!is.finite(c(
+      est,
+      lwr,
+      upr
+    )))) {
+      
+      stop(
+        "Forest plot contains non-finite values."
+      )
     }
     
     if (any(lwr > upr)) {
-      stop("Invalid confidence interval limits.")
+      
+      stop(
+        "Invalid confidence interval limits."
+      )
     }
     
-    if (log.scale && any(c(est, lwr, upr) <= 0)) {
+    if (
+      log.scale &&
+      any(c(est, lwr, upr) <= 0)
+    ) {
+      
       stop(
         "Likelihood ratios and confidence limits ",
         "must be positive for logarithmic plots."
       )
     }
     
-    ypos <- rev(seq_len(n))
+    ypos <- rev(
+      seq_len(n)
+    )
     
     par(
-      mar = c(5, auto_margin(labels), 4, 4)
+      mar = c(
+        5,
+        auto_margin(labels),
+        4,
+        4
+      )
     )
     
     if (is.null(xlim)) {
       
       if (log.scale) {
         
-        xlim <- c(min(lwr, est) * 0.80, max(upr, est) * 1.25)
+        xlim <- c(
+          min(lwr, est) * 0.80,
+          max(upr, est) * 1.25
+        )
         
       } else {
         
@@ -331,89 +412,203 @@ ebdt_plot <- function(
       }
     }
     
-    if (!all(is.finite(xlim)) ||
-        length(xlim) != 2L ||
-        xlim[1] >= xlim[2]) {
-      stop("Invalid x-axis limits.")
+    if (
+      !all(is.finite(xlim)) ||
+      length(xlim) != 2L ||
+      xlim[1] >= xlim[2]
+    ) {
+      
+      stop(
+        "Invalid x-axis limits."
+      )
     }
     
-    if (log.scale && any(xlim <= 0)) {
-      stop("Logarithmic x-axis limits must be positive.")
+    if (
+      log.scale &&
+      any(xlim <= 0)
+    ) {
+      
+      stop(
+        "Logarithmic x-axis limits must be positive."
+      )
     }
     
     plot(
       est,
       ypos,
+      
       type = "n",
-      log = if (log.scale) "x" else "",
+      
+      log = if (log.scale) {
+        "x"
+      } else {
+        ""
+      },
+      
       xlim = xlim,
-      ylim = c(0.5, n + 0.5),
+      
+      ylim = c(
+        0.5,
+        n + 0.5
+      ),
+      
       yaxt = "n",
+      
       ylab = "",
-      xlab = paste0("Estimate (", ci.label, ")"),
-      main = if (is.null(main)) title else main,
+      
+      xlab = paste0(
+        "Estimate (",
+        ci.label,
+        ")"
+      ),
+      
+      main = if (is.null(main)) {
+        title
+      } else {
+        main
+      },
+      
       las = las,
+      
       cex.axis = cex.axis,
+      
       cex.lab = cex.lab,
+      
       cex.main = cex.main,
+      
       ...
     )
     
     axis(
       side = 2,
+      
       at = ypos,
+      
       labels = labels,
+      
       las = 1,
+      
       font = 2,
+      
       cex.axis = cex.axis
     )
     
     if (!is.null(refline)) {
-      abline(v = refline, lty = 2, col = "grey60")
+      
+      abline(
+        v = refline,
+        lty = 2,
+        col = "grey60"
+      )
     }
     
-    segments(lwr, ypos, upr, ypos, lwd = 2, col = ci.col)
-    points(est, ypos, pch = 19, cex = 1.3, col = point.col)
-    txt <- sprintf("%.3f [%.3f, %.3f]", est, lwr, upr)
+    segments(
+      lwr,
+      ypos,
+      upr,
+      ypos,
+      lwd = 2,
+      col = ci.col
+    )
+    
+    points(
+      est,
+      ypos,
+      pch = 19,
+      cex = 1.3,
+      col = point.col
+    )
+    
+    txt <- sprintf(
+      "%.3f [%.3f, %.3f]",
+      est,
+      lwr,
+      upr
+    )
     
     text.x <- if (log.scale) {
+      
       upr * 1.04
+      
     } else {
+      
       upr + diff(xlim) * 0.02
     }
     
-    text(x = text.x, y = ypos, labels = txt, pos = 4, cex = 0.75, xpd = TRUE)
+    text(
+      x = text.x,
+      y = ypos,
+      labels = txt,
+      pos = 4,
+      cex = 0.75,
+      xpd = TRUE
+    )
   }
   
   # ACCURACY PANEL
   forest_accuracy <- function() {
     
-    components <- c("Sensitivity", "Specificity")
+    components <- c(
+      "Sensitivity",
+      "Specificity"
+    )
+    
+    # Predictive values only for cross-sectional studies.
     
     if (!retrospective) {
-      components <- c(components, "PPV", "NPV")
+      
+      components <- c(
+        components,
+        "PPV",
+        "NPV"
+      )
     }
     
     labels <- if (abbreviate.labels) {
       
       if (retrospective) {
-        c("Se", "Sp")
+        
+        c(
+          "Se",
+          "Sp"
+        )
+        
       } else {
-        c("Se", "Sp", "PPV", "NPV")
+        
+        c(
+          "Se",
+          "Sp",
+          "PPV",
+          "NPV"
+        )
       }
       
     } else {
       
       if (retrospective) {
-        c("Sensitivity", "Specificity")
+        
+        c(
+          "Sensitivity",
+          "Specificity"
+        )
+        
       } else {
-        c("Sensitivity", "Specificity", "PPV", "NPV")
+        
+        c(
+          "Sensitivity",
+          "Specificity",
+          "PPV",
+          "NPV"
+        )
       }
     }
     
     values <- do.call(
       rbind,
-      lapply(components, extract_measure)
+      lapply(
+        components,
+        extract_measure
+      )
     )
     
     draw_forest(
@@ -426,11 +621,13 @@ ebdt_plot <- function(
       refline = 0.80
     )
   }
-
+  
   # YOUDEN PANEL
   forest_youden <- function() {
     
-    values <- extract_measure("Youden_Index")
+    values <- extract_measure(
+      "Youden_Index"
+    )
     
     draw_forest(
       est = values["est"],
@@ -458,7 +655,10 @@ ebdt_plot <- function(
       upper = "simel_ci_upper"
     )
     
-    values <- rbind(plr, nlr)
+    values <- rbind(
+      plr,
+      nlr
+    )
     
     draw_forest(
       est = values[, "est"],
@@ -476,13 +676,22 @@ ebdt_plot <- function(
   # WEIGHTED KAPPA
   wk <- NULL
   
-  if (!retrospective &&
-      type %in% c("all", "summary", "kappa")) {
+  if (
+    !retrospective &&
+    type %in% c(
+      "all",
+      "summary",
+      "kappa"
+    )
+  ) {
     
     wk <- x$Weighted_Kappa
     
     if (is.null(wk)) {
-      stop("Component 'Weighted_Kappa' not found.")
+      
+      stop(
+        "Component 'Weighted_Kappa' not found."
+      )
     }
     
     required <- c(
@@ -494,20 +703,33 @@ ebdt_plot <- function(
       "CI_Logit_u"
     )
     
-    if (!is.list(wk) ||
-        !all(required %in% names(wk))) {
-      stop("Incomplete Weighted_Kappa component.")
+    if (
+      !is.list(wk) ||
+      !all(required %in% names(wk))
+    ) {
+      
+      stop(
+        "Incomplete Weighted_Kappa component."
+      )
     }
   }
-  
+
+  # DRAW KAPPA
   draw_kappa <- function(
-    method = c("wald", "logit", "compare")
+    method = c(
+      "wald",
+      "logit",
+      "compare"
+    )
   ) {
     
     method <- match.arg(method)
     
     if (is.null(wk)) {
-      stop("Weighted Kappa results are unavailable.")
+      
+      stop(
+        "Weighted Kappa results are unavailable."
+      )
     }
     
     if (method == "wald") {
@@ -516,7 +738,9 @@ ebdt_plot <- function(
       upper <- wk$CI_Wald_u
       
       title <- paste0(
-        "Weighted Kappa (Wald ", ci.short, ")"
+        "Weighted Kappa (Wald ",
+        ci.short,
+        ")"
       )
       
     } else if (method == "logit") {
@@ -525,50 +749,98 @@ ebdt_plot <- function(
       upper <- wk$CI_Logit_u
       
       title <- paste0(
-        "Weighted Kappa (Logit ", ci.short, ")"
+        "Weighted Kappa (Logit ",
+        ci.short,
+        ")"
       )
       
     } else {
       
-      lower <- c(wk$CI_Wald_l, wk$CI_Logit_l)
-      upper <- c(wk$CI_Wald_u, wk$CI_Logit_u)
+      lower <- c(
+        wk$CI_Wald_l,
+        wk$CI_Logit_l
+      )
+      
+      upper <- c(
+        wk$CI_Wald_u,
+        wk$CI_Logit_u
+      )
       
       title <- paste0(
-        "Wald versus Logit (", ci.short, ")"
+        "Wald versus Logit (",
+        ci.short,
+        ")"
       )
     }
     
     ylim <- range(
-      c(lower, upper, wk$Kappa),
+      c(
+        lower,
+        upper,
+        wk$Kappa
+      ),
       finite = TRUE
     )
     
     plot(
       wk$c_index,
       wk$Kappa,
+      
       type = "n",
+      
       ylim = ylim,
+      
       xlab = "Relative Cost Weight (c)",
+      
       ylab = "Weighted Kappa",
-      main = if (is.null(main)) title else main,
+      
+      main = if (is.null(main)) {
+        title
+      } else {
+        main
+      },
+      
       las = las,
+      
       cex.axis = cex.axis,
+      
       cex.lab = cex.lab,
+      
       cex.main = cex.main,
+      
       ...
     )
     
-    add_band <- function(lower, upper, colour) {
+    add_band <- function(
+    lower,
+    upper,
+    colour
+    ) {
       
       polygon(
-        c(wk$c_index, rev(wk$c_index)),
-        c(lower, rev(upper)),
+        c(
+          wk$c_index,
+          rev(wk$c_index)
+        ),
+        
+        c(
+          lower,
+          rev(upper)
+        ),
+        
         col = colour,
+        
         border = NA
       )
     }
     
-    if (method %in% c("wald", "compare")) {
+    if (
+      method %in% c(
+        "wald",
+        "compare"
+      )
+    ) {
+      
       add_band(
         wk$CI_Wald_l,
         wk$CI_Wald_u,
@@ -576,7 +848,13 @@ ebdt_plot <- function(
       )
     }
     
-    if (method %in% c("logit", "compare")) {
+    if (
+      method %in% c(
+        "logit",
+        "compare"
+      )
+    ) {
+      
       add_band(
         wk$CI_Logit_l,
         wk$CI_Logit_u,
@@ -602,11 +880,17 @@ ebdt_plot <- function(
       
       legend(
         "bottomleft",
-        legend = c("Wald CI", "Logit CI"),
+        
+        legend = c(
+          "Wald CI",
+          "Logit CI"
+        ),
+        
         fill = c(
           rgb(1, 0, 0, 0.25),
           rgb(0, 0, 1, 0.25)
         ),
+        
         bty = "n"
       )
       
@@ -614,38 +898,75 @@ ebdt_plot <- function(
       
       legend(
         "bottomleft",
+        
         legend = if (method == "wald") {
-          paste0(conf.label, "% Wald CI")
+          paste0(
+            conf.label,
+            "% Wald CI"
+          )
         } else {
-          paste0(conf.label, "% Logit CI")
+          paste0(
+            conf.label,
+            "% Logit CI"
+          )
         },
+        
         fill = if (method == "wald") {
           rgb(1, 0, 0, 0.25)
         } else {
           rgb(0, 0, 1, 0.25)
         },
+        
         bty = "n"
       )
     }
   }
   
-  #PANEL LAYOUT
+  # PANEL LAYOUT
   draw_panels <- function(functions) {
     
     n <- length(functions)
     
     if (n == 1L) {
-      par(mfrow = c(1, 1))
+      
+      par(
+        mfrow = c(1, 1)
+      )
+      
     } else if (n == 2L) {
-      par(mfrow = c(1, 2))
+      
+      par(
+        mfrow = c(1, 2)
+      )
+      
     } else if (n == 3L) {
-      par(mfrow = c(1, 3))
+      
+      par(
+        mfrow = c(1, 3)
+      )
+      
     } else if (n == 6L) {
-      par(mfrow = c(2, 3))
+      
+      par(
+        mfrow = c(2, 3)
+      )
+      
     } else {
-      nr <- ceiling(sqrt(n))
-      nc <- ceiling(n / nr)
-      par(mfrow = c(nr, nc))
+      
+      nr <- ceiling(
+        sqrt(n)
+      )
+      
+      nc <- ceiling(
+        n / nr
+      )
+      
+      par(
+        mfrow = c(
+          nr,
+          nc
+        )
+      )
     }
     
     for (fun in functions) {
@@ -658,34 +979,39 @@ ebdt_plot <- function(
     
     if (panel == "accuracy") {
       
-      draw_panels(list(forest_accuracy))
+      draw_panels(
+        list(
+          forest_accuracy
+        )
+      )
       
     } else if (panel == "youden") {
       
-      draw_panels(list(forest_youden))
+      # Youden is available for both study designs.
+      
+      draw_panels(
+        list(
+          forest_youden
+        )
+      )
       
     } else if (panel == "lr") {
       
-      draw_panels(list(forest_lr))
+      draw_panels(
+        list(
+          forest_lr
+        )
+      )
       
     } else if (panel == "all") {
       
-      if (retrospective) {
-        
-        draw_panels(
-          list(forest_accuracy, forest_lr)
+      draw_panels(
+        list(
+          forest_accuracy,
+          forest_youden,
+          forest_lr
         )
-        
-      } else {
-        
-        draw_panels(
-          list(
-            forest_accuracy,
-            forest_youden,
-            forest_lr
-          )
-        )
-      }
+      )
     }
     
   } else if (type == "kappa") {
@@ -693,19 +1019,25 @@ ebdt_plot <- function(
     if (panel == "wald") {
       
       draw_panels(
-        list(function() draw_kappa("wald"))
+        list(
+          function() draw_kappa("wald")
+        )
       )
       
     } else if (panel == "logit") {
       
       draw_panels(
-        list(function() draw_kappa("logit"))
+        list(
+          function() draw_kappa("logit")
+        )
       )
       
     } else if (panel == "compare") {
       
       draw_panels(
-        list(function() draw_kappa("compare"))
+        list(
+          function() draw_kappa("compare")
+        )
       )
       
     } else if (panel == "all") {
@@ -719,16 +1051,26 @@ ebdt_plot <- function(
       )
     }
     
-  } else if (type %in% c("summary", "all")) {
+  } else if (type %in% c(
+    "summary",
+    "all"
+  )) {
     
     if (retrospective) {
       
+      # Retrospective:
+      # Accuracy (Se, Sp), Youden and LR.
+      
       draw_panels(
-        list(forest_accuracy, forest_lr)
+        list(
+          forest_accuracy,
+          forest_youden,
+          forest_lr
+        )
       )
       
     } else {
-      
+
       draw_panels(
         list(
           forest_accuracy,
@@ -744,3 +1086,4 @@ ebdt_plot <- function(
   
   invisible(x)
 }
+

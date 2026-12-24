@@ -386,10 +386,6 @@ ui <- page_navbar(
               
               verbatimTextOutput("consola")
             ),
-            
-            br(),
-            
-            uiOutput("kappa_table_ui")
           )
         ),
         
@@ -1010,81 +1006,6 @@ server <- function(input, output, session) {
     result$text
   })
 
-  output$kappa_table_ui <- renderUI({
-    
-    result <- last_result()
-    
-    if (
-      is.null(result) ||
-      !is.data.frame(result$kappa)
-    ) {
-      
-      return(NULL)
-    }
-    
-    c_value_text <- if (
-      is.null(result$params$c_value)
-    ) {
-      
-      "Default c values: 0.1 to 0.9"
-      
-    } else {
-      
-      sprintf(
-        "Requested c_value: %.*f",
-        max(3L, result$params$digits),
-        result$params$c_value
-      )
-    }
-    
-    tagList(
-      
-      tags$h4(
-        "Weighted Kappa Results"
-      ),
-      
-      tags$p(
-        c_value_text
-      ),
-      
-      DTOutput("kappa_results_dt")
-    )
-  })
-  
-  output$kappa_results_dt <- renderDT({
-    
-    result <- req(
-      last_result()
-    )
-    
-    req(
-      is.data.frame(result$kappa)
-    )
-    
-    datatable(
-      
-      result$kappa,
-      
-      rownames = FALSE,
-      
-      options = list(
-        dom = "t",
-        paging = FALSE,
-        searching = FALSE,
-        ordering = FALSE,
-        info = FALSE,
-        columnDefs = list(
-          list(
-            className = "dt-center",
-            targets = "_all"
-          )
-        )
-      ),
-      
-      selection = "none"
-    )
-    
-  }, server = FALSE)
   
   output$contingency_table_dt <- renderDT({
     
@@ -1499,6 +1420,7 @@ server <- function(input, output, session) {
           forest_selected <- forest_selected[
             forest_selected %in% c(
               "accuracy",
+              "youden",
               "lr",
               "all"
             )
