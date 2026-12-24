@@ -8,7 +8,7 @@
 - The weighted Kappa coefficient is now visualized alongside Wald and Logit confidence intervals, allowing for a comparison between them.
 - Now It is possible to calculate the weighted Kappa coefficient for a specific "c" value.
 - Verbose output management has been improved.
-- Shiny app has been updated to incorporate all these enhancements.
+- Shiny app has been updated to incorporate all these enhancements. 
 
 # ebdt 1.0.1
 
