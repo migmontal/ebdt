@@ -226,5 +226,5 @@ x <- ebdt(40, 5, 10, 45, conflev = 0.95, digits = 4)
 #> 8     0.8 0.6604   0.0803    0.5031    0.8177     0.4909     0.7968 Logit
 #> 9     0.9 0.6481   0.0843    0.4830    0.8133     0.4717     0.7917 Logit
 #> 
-#> Execution time: 0.0815 seconds
+#> Execution time: 0.1477 seconds
 ```
