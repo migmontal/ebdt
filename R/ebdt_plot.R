@@ -20,7 +20,7 @@
 #' @param las Orientation of axis labels.
 #' @param cex.axis Axis text expansion factor.
 #' @param cex.lab Axis label expansion factor.
-#' @param cex.main Main title expansion factor.
+#' @param cex.main Main title expansion factor. 
 #' @param main Optional main title.
 #' @param ... Additional arguments passed to base graphics.
 #'
