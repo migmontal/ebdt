@@ -65,6 +65,14 @@ Run the app and perform your calculations:
 
 <https://migmontal.shinyapps.io/ebdt/>
 
+or
+
+``` r
+
+# Use from R
+shiny::runApp(system.file("app", package = "ebdt"))
+```
+
 ## Authors
 
 - **Miguel Angel Montero-Alonso** (ORCID: 0000-0002-1214-9035)
