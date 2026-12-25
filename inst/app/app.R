@@ -116,7 +116,15 @@ ui <- page_navbar(
         It computes point estimates and confidence intervals for sensitivity, 
         specificity, Youden index, positive and negative predictive values,
         positive and negative likelihood ratios, weighted kappa coefficient and 
-        disease prevalence using the ", tags$code("ebdt"), " library."
+        disease prevalence using the ", tags$code("ebdt"), " library.
+        
+        Beyond numerical estimates, it offers graphical tools that make 
+        diagnostic test performance easier to explore and interpret. By 
+        visualizing key accuracy measures, their confidence intervals, and 
+        agreement statistics, they provide insight into both diagnostic 
+        discrimination and the precision of statistical estimates. These 
+        graphical representations help translate complex biostatistical results 
+        into clinically meaningful evidence."
       )
     ),
     
