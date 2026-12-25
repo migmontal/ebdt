@@ -1,7 +1,7 @@
 # ebdt: Evaluation of Binary Diagnostic Test
 
 An R package for calculating quality measures of binary diagnostic tests
-with confidence intervals.
+with confidence intervals (v1.1.0).
 
 ## Overview
 
