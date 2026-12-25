@@ -6,7 +6,7 @@
 [![DOI](https://img.shields.io/badge/DOI-10.32614%2FCRAN.package.ebdt-blue.svg)](https://doi.org/10.32614/CRAN.package.ebdt)
 <!-- badges: end -->
 
-An R package for calculating quality measures of binary diagnostic tests with confidence intervals.
+An R package for calculating quality measures of binary diagnostic tests with confidence intervals (v1.1.0).
 
 ## Overview
 
