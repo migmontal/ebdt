@@ -9,7 +9,7 @@
 #' @param x A result object returned by \code{ebdt()}.
 #' @param type Character. One of \code{"all"}, \code{"forest"},
 #'   \code{"kappa"} or \code{"summary"}.
-#' @param panel Character. For forest plots: \code{"accuracy"},
+#' @param panel Character. For forest plots: \code{"accuracy"}, 
 #'   \code{"youden"}, \code{"lr"} or \code{"all"}.
 #'   For kappa: \code{"wald"}, \code{"logit"},
 #'   \code{"compare"} or \code{"all"}.
