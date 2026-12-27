@@ -85,5 +85,6 @@ Granada. 2024. Programa 21. Programa de estimulación a la investigación.
 
 ## License
 
-MIT License - see [LICENSE](https://migmontal.github.io/ebdt/LICENSE)
-file for details. Copyright (c) 2026 Universidad de Granada.
+MIT License - see
+[LICENSE](https://migmontal.github.io/ebdt-website/LICENSE) file for
+details. Copyright (c) 2026 Universidad de Granada.

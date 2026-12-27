@@ -1,7 +1,8 @@
 # Graphical Summaries for Evaluating of Binary Diagnostic Test (EBDT)
 
 Produces graphical summaries of diagnostic accuracy measures calculated
-by [`ebdt()`](https://migmontal.github.io/ebdt/reference/ebdt.md).
+by
+[`ebdt()`](https://migmontal.github.io/ebdt-website/reference/ebdt.md).
 
 For cross-sectional studies, the function provides forest plots for
 sensitivity, specificity, PPV, NPV, Youden Index and likelihood ratios,
@@ -33,7 +34,7 @@ ebdt_plot(
 - x:
 
   A result object returned by
-  [`ebdt()`](https://migmontal.github.io/ebdt/reference/ebdt.md).
+  [`ebdt()`](https://migmontal.github.io/ebdt-website/reference/ebdt.md).
 
 - type:
 
