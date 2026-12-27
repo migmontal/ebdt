@@ -1,7 +1,7 @@
 # ebdt: Evaluation of Binary Diagnostic Test
 
 An R package for calculating quality measures of binary diagnostic tests
-with confidence intervals.
+with confidence intervals (v1.1.0).
 
 ## Overview
 
@@ -63,7 +63,15 @@ view it at the following link:
 
 Run the app and perform your calculations:
 
-<https://migmontal.shinyapps.io/ebdt/>
+<https://migmontal-ebdt.share.connect.posit.cloud>
+
+or
+
+``` r
+
+# Use from R
+shiny::runApp(system.file("app", package = "ebdt"))
+```
 
 ## Authors
 
