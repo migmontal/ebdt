@@ -63,7 +63,7 @@ view it at the following link:
 
 Run the app and perform your calculations:
 
-<https://migmontal.shinyapps.io/ebdt/>
+<https://migmontal-ebdt.share.connect.posit.cloud>
 
 or
 
