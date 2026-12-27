@@ -61,7 +61,7 @@ This repository hosts the website created for the ebdt library. You can view it 
 ## Shiny app
 Run the app and perform your calculations:
 
-[https://migmontal.shinyapps.io/ebdt/](https://migmontal.shinyapps.io/ebdt/)
+[https://migmontal-ebdt.share.connect.posit.cloud](https://migmontal-ebdt.share.connect.posit.cloud)
 
 or
 
